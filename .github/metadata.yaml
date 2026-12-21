@@ -1,0 +1,2 @@
+description: Use this package when you prepare a password with the PRECIS OpaqueString profile of RFC 8265 before you hash or compare it.
+class: standard

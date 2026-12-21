@@ -1,0 +1,58 @@
+import IETF_RFC_8265
+import Testing
+
+enum `IETF.RFC.8265.OpaqueString Tests` {}
+
+extension `IETF.RFC.8265.OpaqueString Tests` {
+    @Suite struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
+}
+
+extension `IETF.RFC.8265.OpaqueString Tests`.Test.Unit {
+
+    @Test
+    func `the legal passwords of section 4.3 are enforced as the table says`() throws {
+        #expect(try IETF.RFC.`8265`.OpaqueString("correct horse battery staple").value == "correct horse battery staple")
+        #expect(try IETF.RFC.`8265`.OpaqueString("Correct Horse Battery Staple").value == "Correct Horse Battery Staple")
+        #expect(try IETF.RFC.`8265`.OpaqueString("\u{03C0}\u{00DF}\u{00E5}").value == "\u{03C0}\u{00DF}\u{00E5}")
+        #expect(try IETF.RFC.`8265`.OpaqueString("Jack of \u{2666}s").value == "Jack of \u{2666}s")
+        #expect(try IETF.RFC.`8265`.OpaqueString("foo\u{1680}bar").value == "foo bar")
+    }
+
+    @Test
+    func `case differs and canonical equivalents are equal`() throws {
+        #expect(
+            try IETF.RFC.`8265`.OpaqueString("correct horse battery staple")
+                != IETF.RFC.`8265`.OpaqueString("Correct Horse Battery Staple")
+        )
+        let decomposed = try IETF.RFC.`8265`.OpaqueString("a\u{030A}")
+        #expect(Array(decomposed.value.utf8) == Array("\u{00E5}".utf8))
+        #expect(decomposed == (try IETF.RFC.`8265`.OpaqueString("\u{00E5}")))
+    }
+
+    @Test
+    func `compatibility and fullwidth code points are kept`() throws {
+        #expect(Array(try IETF.RFC.`8265`.OpaqueString("\u{2168}").value.utf8) == Array("\u{2168}".utf8))
+        #expect(Array(try IETF.RFC.`8265`.OpaqueString("\u{FF21}").value.utf8) == Array("\u{FF21}".utf8))
+    }
+}
+
+extension `IETF.RFC.8265.OpaqueString Tests`.Test.`Edge Case` {
+
+    @Test
+    func `the illegal passwords of section 4.3 are refused`() {
+        #expect(throws: IETF.RFC.`8265`.Error.empty) { try IETF.RFC.`8265`.OpaqueString("") }
+        #expect(throws: IETF.RFC.`8265`.Error.freeform(.disallowed("\u{0009}"))) {
+            try IETF.RFC.`8265`.OpaqueString("my cat is a \u{0009}by")
+        }
+    }
+
+    @Test
+    func `a soft hyphen is refused, not mapped to nothing as SASLprep did`() {
+        #expect(throws: IETF.RFC.`8265`.Error.freeform(.disallowed("\u{00AD}"))) {
+            try IETF.RFC.`8265`.OpaqueString("I\u{00AD}X")
+        }
+    }
+}
