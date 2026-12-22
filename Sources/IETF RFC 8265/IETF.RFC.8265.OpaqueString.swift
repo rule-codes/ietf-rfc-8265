@@ -3,7 +3,7 @@ internal import Unicode_Normalization
 
 extension IETF.RFC.`8265` {
 
-    @frozen public struct OpaqueString: Sendable, Hashable {
+    @frozen public struct OpaqueString: Hashable {
 
         public let value: String
 

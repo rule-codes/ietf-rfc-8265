@@ -30,6 +30,7 @@ extension `IETF.RFC.8265.OpaqueString Tests`.Test.Unit {
         let decomposed = try IETF.RFC.`8265`.OpaqueString("a\u{030A}")
         #expect(Array(decomposed.value.utf8) == Array("\u{00E5}".utf8))
         #expect(decomposed == (try IETF.RFC.`8265`.OpaqueString("\u{00E5}")))
+        #expect(Set([decomposed, try IETF.RFC.`8265`.OpaqueString("\u{00E5}")]).count == 1)
     }
 
     @Test
