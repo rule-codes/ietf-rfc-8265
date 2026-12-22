@@ -50,6 +50,18 @@ extension `IETF.RFC.8265.OpaqueString Tests`.Test.`Edge Case` {
     }
 
     @Test
+    func `every printable ASCII character is kept and every ASCII control is refused`() throws {
+        let printable = String(String.UnicodeScalarView((0x20...0x7E).map { Unicode.Scalar(UInt8($0)) }))
+        #expect(try IETF.RFC.`8265`.OpaqueString(printable).value == printable)
+        for value in Array(UInt8(0)..<0x20) + [0x7F] {
+            let control = Unicode.Scalar(value)
+            #expect(throws: IETF.RFC.`8265`.Error.freeform(.disallowed(control))) {
+                try IETF.RFC.`8265`.OpaqueString("a" + String(control))
+            }
+        }
+    }
+
+    @Test
     func `a soft hyphen is refused, not mapped to nothing as SASLprep did`() {
         #expect(throws: IETF.RFC.`8265`.Error.freeform(.disallowed("\u{00AD}"))) {
             try IETF.RFC.`8265`.OpaqueString("I\u{00AD}X")

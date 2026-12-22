@@ -8,10 +8,13 @@ extension IETF.RFC.`8265` {
         public let value: String
 
         public init(_ string: String) throws(IETF.RFC.`8265`.Error) {
-            let scalars = try Self.enforce(string)
-            guard !scalars.isEmpty else { throw .empty }
+            guard !string.isEmpty else { throw .empty }
+            guard !Self.isPrintableASCII(string) else {
+                self.value = string
+                return
+            }
             var view = String.UnicodeScalarView()
-            view.append(contentsOf: scalars)
+            view.append(contentsOf: try Self.enforce(string))
             self.value = String(view)
         }
     }
@@ -19,11 +22,17 @@ extension IETF.RFC.`8265` {
 
 extension IETF.RFC.`8265`.OpaqueString {
 
+    static func isPrintableASCII(_ string: String) -> Bool {
+        string.utf8.allSatisfy { (0x20...0x7E).contains($0) }
+    }
+
     static func enforce(_ string: String) throws(IETF.RFC.`8265`.Error) -> [Unicode.Scalar] {
-        let input = Array(string.unicodeScalars)
-        try freeform(input)
-        let mapped = input.map { $0.properties.generalCategory == .spaceSeparator ? " " : $0 }
-        let normalized = Unicode.Normalization.Form.c.normalize(mapped)
+        var scalars = Array(string.unicodeScalars)
+        try freeform(scalars)
+        for index in scalars.indices where scalars[index].properties.generalCategory == .spaceSeparator {
+            scalars[index] = " "
+        }
+        let normalized = Unicode.Normalization.Form.c.normalize(scalars)
         try freeform(normalized)
         return normalized
     }
