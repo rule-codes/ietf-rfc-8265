@@ -68,4 +68,19 @@ extension `IETF.RFC.8265.OpaqueString Tests`.Test.`Edge Case` {
             try IETF.RFC.`8265`.OpaqueString("I\u{00AD}X")
         }
     }
+
+    @Test
+    func `conjoining jamo are refused, although normalization would compose them`() {
+        #expect(throws: IETF.RFC.`8265`.Error.freeform(.disallowed("\u{1100}"))) {
+            try IETF.RFC.`8265`.OpaqueString("\u{1100}\u{1161}")
+        }
+    }
+
+    @Test
+    func `an ano teleia is refused where the middle dot it normalizes to may not stand`() throws {
+        #expect(throws: IETF.RFC.`8265`.Error.freeform(.context("\u{00B7}"))) {
+            try IETF.RFC.`8265`.OpaqueString("a\u{0387}b")
+        }
+        #expect(Array(try IETF.RFC.`8265`.OpaqueString("l\u{0387}l").value.utf8) == Array("l\u{00B7}l".utf8))
+    }
 }

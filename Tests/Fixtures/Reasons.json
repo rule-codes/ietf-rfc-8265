@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/IETF RFC 8265/IETF.RFC.8265.OpaqueString.swift IETF.RFC.`8265`.OpaqueString.isPrintableASCII result",
+    "digest": "097b835a0f4f7d4e",
+    "claim": "unnoticeable",
+    "reason": "With false for every string, init(_:) sends printable ASCII through enforce(_:), which gives the same string: the FreeformClass holds every scalar from U+0020 to U+007E, U+0020 is the only space separator among them and maps to itself, and normalization form C leaves ASCII as it is. So the change only costs speed.",
+    "writer": 9755
+  }
+]
